@@ -310,6 +310,7 @@
       "feature-panels-ui.js",
       "feature-panels-ui.css",
       "fork-ui.css",
+      "fork-layout.js",
       "installer.nsh",
       "node_modules/node-stream-zip/**/*"
     ],

@@ -112,7 +112,7 @@ COPY preview-3mf-worker-node.js threemf-loader-simple.js threemf-mesh-extract.js
 COPY preview.js query-builder.js aitagging.js slicer.js guide.js search.js grid-refresh.js thumbnail-compress.js filament.js print-events.js print-history.js spoolman.js ./
 COPY folder-tree-lib.js folder-tree.js sidebar-layout.js mcp-server.js server-tls.js extension-inbox.js inbox-upload-lib.js ./
 COPY collections.js saved-searches.js parent-safety.js path-display.js semantic-search.js geometry-fingerprint.js query-builder-filters.js dedup-ignores.js move-detect.js soft-delete.js undo-stack.js print-stats.js print-queue.js gcode-index.js filament-cost.js maintenance-notify.js ./
-COPY toast.js toast.css jobs-panel.js jobs-panel.css theme-mode.js shortcuts.js command-palette.js command-palette.css grid-keyboard.js empty-state.js empty-state.css inbox-upload.js inbox-upload.css collections-ui.js collections-ui.css saved-searches-ui.js print-queue-ui.js print-queue-ui.css print-stats-ui.js feature-panels-ui.js feature-panels-ui.css fork-ui.css ./
+COPY toast.js toast.css jobs-panel.js jobs-panel.css theme-mode.js shortcuts.js command-palette.js command-palette.css grid-keyboard.js empty-state.js empty-state.css inbox-upload.js inbox-upload.css collections-ui.js collections-ui.css saved-searches-ui.js print-queue-ui.js print-queue-ui.css print-stats-ui.js feature-panels-ui.js feature-panels-ui.css fork-ui.css fork-layout.js ./
 COPY extract-lys-preview.js extract-f3d-preview.js extract-chitubox-preview.js extract-voxl-preview.js parse-lys-geometry.js step-assembly.js ./
 COPY vendor/ ./vendor/
 COPY favicon.ico ./

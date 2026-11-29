@@ -8198,6 +8198,7 @@ async function createServerMenuBar() {
       }
       window.electron.send('open-organize-library');
     }},
+    { icon: '🗃️', label: 'Collections', action: () => document.getElementById('collections-button')?.click() },
     { icon: '🧬', label: 'De-Dup', action: () => {
       const dialog = prepareDedupDialog();
       if (dialog) {
