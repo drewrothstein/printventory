@@ -3,13 +3,14 @@
  *
  * Moves the app chrome out of the left sidebar into one toolbar above the grid:
  * logo + counts, search, a Filters toggle, the existing Folders / view switcher,
- * and a Scan menu. The sidebar then only appears for filters (on demand) or
- * model details. Nodes are moved, not cloned, so every existing id and listener
- * keeps working; they go back to their original spots whenever the mobile UI
- * takes over.
+ * and a Scan menu. The left sidebar only appears for filters (on demand); model,
+ * bundle and multi-edit details open in a panel on the right. Nodes are moved,
+ * not cloned, so every existing id and listener keeps working; they go back to
+ * their original spots whenever the mobile UI takes over.
  */
 (function () {
   const FILTERS_KEY = 'printventory.forkLayout.filtersOpen';
+  const DETAIL_IDS = ['model-details', 'bundle-details', 'multi-edit-panel'];
   const html = document.documentElement;
   const moved = [];
   let filtersOpen = false;
@@ -17,6 +18,7 @@
   let scanMenu = null;
   let filtersButton = null;
   let sidebarObserver = null;
+  let inspector = null;
 
   function readStored() {
     try { return localStorage.getItem(FILTERS_KEY) === '1'; } catch (_) { return false; }
@@ -62,13 +64,16 @@
     });
   }
 
+  // sidebar-layout.js keeps .sidebar.details-open in sync with the detail panels
+  // (wherever they live), so it doubles as "is the right panel open".
   function syncSidebar() {
     const sidebar = document.querySelector('.sidebar');
     const detailsOpen = !!sidebar && sidebar.classList.contains('details-open');
-    const open = filtersOpen || detailsOpen;
-    const changed = html.classList.contains('fork-sidebar-open') !== open;
-    html.classList.toggle('fork-sidebar-open', open);
+    const changed = html.classList.contains('fork-sidebar-open') !== filtersOpen
+      || html.classList.contains('fork-inspector-open') !== detailsOpen;
+    html.classList.toggle('fork-sidebar-open', filtersOpen);
     html.classList.toggle('fork-filters-open', filtersOpen);
+    html.classList.toggle('fork-inspector-open', detailsOpen);
     if (filtersButton) {
       filtersButton.classList.toggle('active', filtersOpen);
       filtersButton.setAttribute('aria-pressed', filtersOpen ? 'true' : 'false');
@@ -80,6 +85,42 @@
     filtersOpen = !!next;
     store(filtersOpen);
     syncSidebar();
+  }
+
+  function closeDetails() {
+    const multi = document.getElementById('multi-edit-panel');
+    if (multi && !multi.classList.contains('hidden') && typeof window.exitMultiEditMode === 'function') {
+      window.exitMultiEditMode();
+    }
+    if (typeof window.hideBundleDetailsPanel === 'function') window.hideBundleDetailsPanel();
+    document.getElementById('model-details')?.classList.add('hidden');
+    // renderer.js re-applies .selected from its own set on every grid paint.
+    try {
+      if (typeof selectedModels !== 'undefined') selectedModels.clear(); // eslint-disable-line no-undef
+    } catch (_) { /* ignore */ }
+    document.querySelectorAll('.file-item.selected').forEach((n) => n.classList.remove('selected'));
+  }
+
+  function onKeydown(e) {
+    if (e.key !== 'Escape' || !html.classList.contains('fork-inspector-open')) return;
+    if (document.querySelector('dialog[open]')) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    closeDetails();
+  }
+
+  function buildInspector() {
+    inspector = el('aside', 'fork-inspector');
+    inspector.setAttribute('aria-label', 'Details');
+    const close = el('button', 'fork-inspector-close', '×');
+    close.type = 'button';
+    close.title = 'Close details (Esc)';
+    close.setAttribute('aria-label', 'Close details');
+    close.addEventListener('click', closeDetails);
+    inspector.appendChild(close);
+    document.body.appendChild(inspector);
+    DETAIL_IDS.forEach((id) => moveInto(document.getElementById(id), inspector));
+    document.addEventListener('keydown', onKeydown);
   }
 
   function closeScanMenu() {
@@ -141,18 +182,23 @@
 
     // Scan / thumbnail progress floats over the grid while the sidebar is closed.
     moveInto(document.getElementById('progress-section'), document.body);
+
+    buildInspector();
     return true;
   }
 
   function teardown() {
     restoreAll();
     toolbar?.querySelectorAll('.fork-brand, .fork-search, .fork-filters-toggle, .fork-scan').forEach((n) => n.remove());
+    inspector?.remove();
+    inspector = null;
+    document.removeEventListener('keydown', onKeydown);
     toolbar = null;
     scanMenu = null;
     filtersButton = null;
     if (sidebarObserver) sidebarObserver.disconnect();
     sidebarObserver = null;
-    html.classList.remove('fork-topbar', 'fork-sidebar-open', 'fork-filters-open');
+    html.classList.remove('fork-topbar', 'fork-sidebar-open', 'fork-filters-open', 'fork-inspector-open');
     relayout();
   }
 

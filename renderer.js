@@ -1486,7 +1486,9 @@ function measuredLibraryGridWidth(container) {
   const rootStyle = getComputedStyle(document.documentElement);
   const sidebar = parseFloat(rootStyle.getPropertyValue('--sidebar-width')) || 0;
   const folder = parseFloat(rootStyle.getPropertyValue('--folder-rail-width')) || 0;
-  return pick(client, window.innerWidth, sidebar, folder);
+  // Right-side details panel (fork-layout.js) takes width from the grid too.
+  const right = parseFloat(rootStyle.getPropertyValue('--right-panel-width')) || 0;
+  return pick(client, window.innerWidth, sidebar, folder + right);
 }
 
 // Per-folder view preference (when "View Entire Library" is off): remember list/preview/detailed per scanned root

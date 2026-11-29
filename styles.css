@@ -1287,7 +1287,7 @@ main {
   gap: 10px;
   padding: 15px 20px;
   margin-left: calc(var(--sidebar-width, 350px) + 20px + var(--folder-rail-width, 0px));
-  width: calc(100% - (var(--sidebar-width, 350px) + 40px + var(--folder-rail-width, 0px)));
+  width: calc(100% - (var(--sidebar-width, 350px) + 40px + var(--folder-rail-width, 0px) + var(--right-panel-width, 0px)));
   background: transparent;
   z-index: 1;
   box-sizing: border-box;
@@ -1333,8 +1333,8 @@ main {
   row-gap: 32px;
   padding: 20px 24px;
   margin-left: calc(var(--sidebar-width, 350px) + 20px + var(--folder-rail-width, 0px));
-  width: calc(100% - (var(--sidebar-width, 350px) + 40px + var(--folder-rail-width, 0px)));
-  max-width: calc(100vw - (var(--sidebar-width, 350px) + 40px + var(--folder-rail-width, 0px)));
+  width: calc(100% - (var(--sidebar-width, 350px) + 40px + var(--folder-rail-width, 0px) + var(--right-panel-width, 0px)));
+  max-width: calc(100vw - (var(--sidebar-width, 350px) + 40px + var(--folder-rail-width, 0px) + var(--right-panel-width, 0px)));
   box-sizing: border-box;
   overflow: visible;
   animation: fadeIn 0.5s ease-out;
