@@ -6836,21 +6836,48 @@ function createMenuDropdown(label, items) {
   dropdown.className = 'server-menu-dropdown';
   dropdown.style.display = 'none';
 
-  items.forEach(item => {
-    if (item.label === '---') {
+  const fillItem = (el, item) => {
+    const icon = document.createElement('span');
+    icon.className = 'server-menu-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = item.icon || '';
+    const text = document.createElement('span');
+    text.className = 'server-menu-label';
+    text.textContent = item.label;
+    el.append(icon, text);
+  };
+
+  items.forEach((item, index) => {
+    if (item.section) {
+      // Separator first (mobile sheet groups on separators), then a non-clickable heading.
+      if (index > 0) {
+        const separator = document.createElement('div');
+        separator.className = 'server-menu-separator';
+        dropdown.appendChild(separator);
+      }
+      const heading = document.createElement('div');
+      heading.className = 'server-menu-section';
+      heading.textContent = item.section;
+      dropdown.appendChild(heading);
+    } else if (item.label === '---') {
       const separator = document.createElement('div');
       separator.className = 'server-menu-separator';
       dropdown.appendChild(separator);
     } else if (item.submenu && item.submenu.length) {
       const menuItem = document.createElement('div');
       menuItem.className = 'server-menu-item server-menu-item-has-submenu';
-      menuItem.innerHTML = `<span>${item.label}</span><span aria-hidden="true">›</span>`;
+      fillItem(menuItem, item);
+      const arrow = document.createElement('span');
+      arrow.className = 'server-menu-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '›';
+      menuItem.appendChild(arrow);
       const submenu = document.createElement('div');
       submenu.className = 'server-menu-submenu';
       submenu.style.display = 'none';
       item.submenu.forEach((subItem) => {
         const subEl = document.createElement('div');
-        subEl.textContent = subItem.label;
+        fillItem(subEl, subItem);
         subEl.className = 'server-menu-subitem';
         subEl.onclick = (e) => {
           e.stopPropagation();
@@ -6870,7 +6897,7 @@ function createMenuDropdown(label, items) {
       dropdown.appendChild(menuItem);
     } else {
       const menuItem = document.createElement('div');
-      menuItem.textContent = item.label;
+      fillItem(menuItem, item);
       menuItem.className = 'server-menu-item';
       menuItem.onclick = () => {
         if (item.action) {
@@ -8161,11 +8188,17 @@ async function createServerMenuBar() {
   
   // Tools menu
   const toolsMenu = createMenuDropdown('Tools', [
-    { label: 'Scan Directory', action: () => document.getElementById('scan-directory-button')?.click() },
-    { label: 'View Entire Library', action: () => document.getElementById('view-library-button')?.click() },
-    { label: '---', action: null },
-    { label: 'Print Roulette', action: () => window.electron.send('start-print-roulette') },
-    { label: 'De-Dup', action: () => {
+    { section: 'Library' },
+    { icon: '🔍', label: 'Scan Directory', action: () => document.getElementById('scan-directory-button')?.click() },
+    { icon: '📚', label: 'View Entire Library', action: () => document.getElementById('view-library-button')?.click() },
+    { icon: '🗂️', label: 'Organize Library', action: () => {
+      if (typeof window.openOrganizeLibrary === 'function') {
+        window.openOrganizeLibrary();
+        return;
+      }
+      window.electron.send('open-organize-library');
+    }},
+    { icon: '🧬', label: 'De-Dup', action: () => {
       const dialog = prepareDedupDialog();
       if (dialog) {
         dialog.showModal();
@@ -8175,93 +8208,50 @@ async function createServerMenuBar() {
         window.electron.send('open-dedup');
       }
     }},
-    { label: 'Organize Library', action: () => {
-      if (typeof window.openOrganizeLibrary === 'function') {
-        window.openOrganizeLibrary();
-        return;
-      }
-      window.electron.send('open-organize-library');
-    }},
-    { label: '---', action: null },
-    {
-      label: 'Browser Extension',
-      action: async () => {
-        if (typeof window.openBrowserExtensionSettings === 'function') {
-          await window.openBrowserExtensionSettings();
-          return;
-        }
-        window.electron.send('open-browser-extension-settings');
-      }
-    },
-    {
-      label: 'MCP Server',
-      submenu: [
-        { label: 'Settings', action: async () => {
-          if (typeof window.openMcpServerSettings === 'function') {
-            await window.openMcpServerSettings();
-          } else {
-            window.electron.send('open-mcp-server-settings');
-          }
-        }},
-        { label: 'HTTPS / SSL', action: async () => {
-          if (typeof window.openHttpsSettings === 'function') {
-            await window.openHttpsSettings();
-          } else {
-            window.electron.send('open-https-settings');
-          }
-        }}
-      ]
-    },
-    { label: '---', action: null },
-    { label: 'Filament Manager', action: () => {
+    { icon: '🎲', label: 'Print Roulette', action: () => window.electron.send('start-print-roulette') },
+    { section: 'Managers' },
+    { icon: '🧵', label: 'Filament Manager', action: () => {
       if (typeof window.openFilamentManager === 'function') {
         window.openFilamentManager();
       } else {
         window.electron.send('open-filament-manager');
       }
     }},
-    { label: 'Printer Manager', action: () => {
+    { icon: '🖨️', label: 'Printer Manager', action: () => {
       if (typeof window.openPrinterManagement === 'function') {
         window.openPrinterManagement();
       } else {
         window.electron.send('open-printer-management');
       }
     }},
-    { label: 'Parts Manager', action: () => {
+    { icon: '🔩', label: 'Parts Manager', action: () => {
       if (typeof window.openPartsStock === 'function') {
         window.openPartsStock();
       } else {
         window.electron.send('open-parts-stock');
       }
     }},
-    { label: 'Tag Manager', action: () => {
+    { icon: '🏷️', label: 'Tag Manager', action: () => {
       if (typeof window.openTagManager === 'function') {
         window.openTagManager();
       } else {
         window.electron.send('open-tag-manager');
       }
     }},
-    { label: 'Metadata Manager', action: () => {
+    { icon: '📝', label: 'Metadata Manager', action: () => {
       window.electron.send('open-metadata-editor');
     }},
-    { label: '---', action: null },
-    { label: 'Clear New Flag', action: () => {
+    { section: 'Maintenance' },
+    { icon: '✨', label: 'Clear New Flag', action: () => {
       window.electron.send('clear-new-flags');
     }},
-    { label: 'Regenerate Thumbnails', action: () => {
+    { icon: '🔄', label: 'Regenerate Thumbnails', action: () => {
       window.electron.send('regenerate-thumbnails');
     }},
-    { label: 'Generate Missing Thumbnails', action: () => {
+    { icon: '🖼️', label: 'Generate Missing Thumbnails', action: () => {
       window.electron.send('generate-missing-thumbnails');
     }},
-    { label: 'Purge Models', action: () => {
-      const dialog = document.getElementById('purge-models-dialog');
-      if (dialog) {
-        dialog.showModal();
-      }
-    }},
-    { label: '---', action: null },
-    { label: 'Backup/Restore', action: () => {
+    { icon: '💾', label: 'Backup/Restore', action: () => {
       const dialog = document.getElementById('backup-restore-dialog');
       if (dialog) {
         if (typeof window.loadScheduledBackupSettings === 'function') window.loadScheduledBackupSettings();
@@ -8271,8 +8261,33 @@ async function createServerMenuBar() {
         window.electron.send('open-backup-restore');
       }
     }},
-    { label: '---', action: null },
-    { label: 'Restart Server', action: async () => {
+    { icon: '🗑️', label: 'Purge Models', action: () => {
+      const dialog = document.getElementById('purge-models-dialog');
+      if (dialog) {
+        dialog.showModal();
+      }
+    }},
+    { section: 'Integrations' },
+    {
+      icon: '🧩',
+      label: 'Browser Extension',
+      action: async () => {
+        if (typeof window.openBrowserExtensionSettings === 'function') {
+          await window.openBrowserExtensionSettings();
+          return;
+        }
+        window.electron.send('open-browser-extension-settings');
+      }
+    },
+    { icon: '🤖', label: 'MCP Server', action: async () => {
+      if (typeof window.openMcpServerSettings === 'function') {
+        await window.openMcpServerSettings();
+      } else {
+        window.electron.send('open-mcp-server-settings');
+      }
+    }},
+    { section: 'Server' },
+    { icon: '🔁', label: 'Restart Server', action: async () => {
       // Show confirmation dialog
       const confirmed = confirm('Are you sure you want to restart the server? All connected clients will be disconnected temporarily.');
       if (!confirmed) {
@@ -8325,13 +8340,33 @@ async function createServerMenuBar() {
   
   // Settings menu
   const settingsMenuItems = [
-    { label: 'AI Config', action: async () => {
-      await loadAndShowAIConfig();
+    { section: 'Library' },
+    { icon: '🏠', label: 'STL Home', action: async () => {
+      await window.openSTLHomeDialog();
     }},
-    { label: 'File Type', action: async () => {
+    { icon: '📄', label: 'File Type', action: async () => {
       await loadAndShowFileTypeSettings();
     }},
-    { label: 'Performance', action: () => {
+    { section: 'Apps & AI' },
+    { icon: '🔪', label: 'Slicer', action: async () => {
+      if (typeof window.openSlicerSettings === 'function') {
+        await window.openSlicerSettings();
+        return;
+      }
+      window.electron.send('open-slicer-settings');
+    }},
+    { icon: '🧠', label: 'AI Config', action: async () => {
+      await loadAndShowAIConfig();
+    }},
+    { section: 'Server' },
+    { icon: '🔒', label: 'HTTPS / SSL', action: async () => {
+      if (typeof window.openHttpsSettings === 'function') {
+        await window.openHttpsSettings();
+      } else {
+        window.electron.send('open-https-settings');
+      }
+    }},
+    { icon: '⚡', label: 'Performance', action: () => {
       const dialog = document.getElementById('performance-settings-dialog');
       if (dialog) {
         dialog.showModal();
@@ -8339,17 +8374,8 @@ async function createServerMenuBar() {
         window.electron.send('open-performance-settings');
       }
     }},
-    { label: 'Slicer', action: async () => {
-      if (typeof window.openSlicerSettings === 'function') {
-        await window.openSlicerSettings();
-        return;
-      }
-      window.electron.send('open-slicer-settings');
-    }},
-    { label: 'STL Home', action: async () => {
-      await window.openSTLHomeDialog();
-    }},
-    { label: 'Theme', action: () => {
+    { section: 'Appearance' },
+    { icon: '🎨', label: 'Theme', action: () => {
       window.electron.send('open-theme-settings');
     }}
   ];
@@ -8357,21 +8383,22 @@ async function createServerMenuBar() {
   
   // Help menu - Quick Start Guide opens multi-page quickstart-guide, not guide-dialog
   const helpMenu = createMenuDropdown('Help', [
-    { label: 'Quick Start Guide', action: () => {
+    { section: 'Learn' },
+    { icon: '🚀', label: 'Quick Start Guide', action: () => {
       if (typeof window.showGuide === 'function') {
         Promise.resolve(window.showGuide()).catch((err) => console.error('Quick Start Guide failed:', err));
         return;
       }
       window.electron.send('open-guide');
     }},
-    { label: 'Keyboard Shortcuts', action: () => {
+    { icon: '⌨️', label: 'Keyboard Shortcuts', action: () => {
       const dialog = document.getElementById('keyboard-shortcuts-dialog');
       if (dialog) dialog.showModal();
     }},
-    { label: 'FAQ', action: () => {
+    { icon: '❓', label: 'FAQ', action: () => {
       window.electron.openExternal('https://printventory.com/faq.html');
     }},
-    { label: 'About', action: async () => {
+    { icon: 'ℹ️', label: 'About', action: async () => {
       const aboutDialog = document.getElementById('about-dialog');
       if (!aboutDialog) return;
       aboutDialog.showModal();
@@ -8384,39 +8411,46 @@ async function createServerMenuBar() {
         if (versionEl) versionEl.textContent = 'Version: Unknown';
       }
     }},
-    { label: '---', action: null },
-    { label: 'Discord', action: () => {
+    { section: 'Community' },
+    { icon: '💬', label: 'Discord', action: () => {
       window.electron.openExternal('https://discord.gg/JXcZHT77ua');
     }},
-    { label: 'Patreon', action: () => {
+    { icon: '❤️', label: 'Patreon', action: () => {
       window.electron.openExternal('https://patreon.com/Printventory');
     }},
-    { label: 'Support Printventory', action: () => {
+    { icon: '🙌', label: 'Support Printventory', action: () => {
       window.electron.openExternal('https://printventory.com/support.html');
     }},
-    { label: 'GitHub', action: () => {
+    { icon: '🐙', label: 'GitHub', action: () => {
       window.electron.openExternal('https://github.com/TechJeeper/Printventory');
     }},
-    { label: '---', action: null },
-    { label: 'Library Stats', action: () => {
+    { section: 'Diagnostics' },
+    { icon: '📊', label: 'Library Stats', action: () => {
       window.electron.send('open-stats');
     }},
-    { label: 'System Report', action: async () => {
+    { icon: '🩺', label: 'System Report', action: async () => {
       const systemReportDialog = document.getElementById('system-report-dialog');
       if (systemReportDialog) {
         systemReportDialog.showModal();
         await initializeSystemReport();
       }
     }},
-    { label: 'Server Mode Info', action: () => {
+    { icon: '🌐', label: 'Server Mode Info', action: () => {
       window.electron.openExternal('https://github.com/TechJeeper/Printventory?tab=readme-ov-file#server-mode');
     }},
-    { label: 'Send Logs', action: () => { sendServerModeSupportLogs(); } }
+    { icon: '📤', label: 'Send Logs', action: () => { sendServerModeSupportLogs(); } }
   ]);
   
   menuBar.appendChild(toolsMenu);
   menuBar.appendChild(settingsMenu);
   menuBar.appendChild(helpMenu);
+
+  // Small badge instead of a sidebar banner: paths typed in this UI refer to the server.
+  const serverBadge = document.createElement('span');
+  serverBadge.className = 'server-mode-badge';
+  serverBadge.textContent = '🌐 Server';
+  serverBadge.title = 'Server Mode: file paths refer to the server (e.g. /mnt/models in Docker), not this device.';
+  menuBar.appendChild(serverBadge);
 
   document.body.insertBefore(menuBar, document.body.firstChild);
   document.body.classList.add('server-mode');
@@ -8592,19 +8626,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   if (serverMode) {
-    const sidebar = document.querySelector('.sidebar');
-    if (sidebar && !document.getElementById('server-mode-indicator')) {
-      const serverIndicator = document.createElement('div');
-      serverIndicator.id = 'server-mode-indicator';
-      serverIndicator.style.cssText = 'background-color: #4a9eff; color: white; padding: 10px; margin: 10px 0; border-radius: 4px; text-align: center; font-weight: bold;';
-      serverIndicator.innerHTML = `
-        <div>🌐 Server Mode</div>
-        <div style="font-size: 12px; font-weight: normal; margin-top: 5px;">
-          UNC paths required for all file operations
-        </div>
-      `;
-      sidebar.insertBefore(serverIndicator, sidebar.firstChild);
-    }
     if (!document.getElementById('server-menu-bar')) {
       await createServerMenuBar();
     }
@@ -22537,23 +22558,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Check for server mode and add UI indicators
   const serverMode = await window.electron.isServerMode().catch(() => false);
   if (serverMode) {
-    // Server mode indicator and menu bar are already added in the first DOMContentLoaded listener
-    // Just ensure they exist (they should already be there)
-    if (!document.getElementById('server-mode-indicator')) {
-      const sidebar = document.querySelector('.sidebar');
-      if (sidebar) {
-        const serverIndicator = document.createElement('div');
-        serverIndicator.id = 'server-mode-indicator';
-        serverIndicator.style.cssText = 'background-color: #4a9eff; color: white; padding: 10px; margin: 10px 0; border-radius: 4px; text-align: center; font-weight: bold;';
-        serverIndicator.innerHTML = `
-          <div>🌐 Server Mode</div>
-          <div style="font-size: 12px; font-weight: normal; margin-top: 5px;">
-            UNC paths required for all file operations
-          </div>
-        `;
-        sidebar.insertBefore(serverIndicator, sidebar.firstChild);
-      }
-    }
+    // Menu bar (with the Server badge) is normally added in the primary DOMContentLoaded listener.
     if (!document.getElementById('server-menu-bar')) {
       await createServerMenuBar();
     }

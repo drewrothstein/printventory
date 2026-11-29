@@ -1,0 +1,202 @@
+/*
+ * Fork UI refinements, loaded last so they win over styles.css and the panel sheets.
+ * Kept in one file so upstream merges of styles.css stay conflict-free.
+ */
+
+/* ---------- Sidebar header: small mark + name + stat chips ---------- */
+
+.sidebar #logo-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 4px 10px 10px;
+  margin: 0 0 6px;
+  box-sizing: border-box;
+}
+
+.sidebar #logo,
+.sidebar.details-open #logo {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+}
+
+.sidebar .brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sidebar .brand-name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text, #fff);
+  line-height: 1.1;
+}
+
+.sidebar .model-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  text-align: left;
+}
+
+.sidebar .model-stats .model-count {
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+  background: var(--surface-raised, #2a2a3c);
+  color: var(--text-muted, #aaa);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sidebar #view-count {
+  border-color: color-mix(in srgb, var(--primary-accent, #00d4ff) 45%, transparent);
+  color: var(--text, #fff);
+}
+
+/* Keep the stat chips while a model's details are open; the header is short now. */
+.sidebar.details-open .model-stats {
+  display: flex;
+}
+
+.sidebar.details-open #logo-wrap {
+  justify-content: flex-start;
+  margin-bottom: 4px;
+}
+
+.sidebar #maintenance-badge {
+  top: 0;
+  left: 40px;
+  right: auto;
+}
+
+/* ---------- Quick-tool buttons: small icon-over-label tiles, 3 per row ---------- */
+
+.sidebar .icon-buttons-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+
+.sidebar .icon-buttons-container .icon-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: auto;
+  height: auto;
+  flex: none;
+  padding: 6px 4px 5px;
+  border-radius: 8px;
+  color: var(--text, #fff);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.sidebar .icon-buttons-container .icon-button img,
+.sidebar .icon-buttons-container .icon-button svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+}
+
+.sidebar .icon-buttons-container .icon-button-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar.details-open .icon-buttons-container {
+  margin: 0 0 6px;
+  padding: 0 10px;
+}
+
+/* ---------- View switcher: Folders toggle + one segmented control ---------- */
+
+.grid-view-selector {
+  gap: 8px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.grid-view-selector-background {
+  min-height: calc(10px + 32px + 10px);
+  padding: 10px 0;
+}
+
+.grid-view-selector .folder-rail-toggle,
+.grid-view-selector .view-button {
+  padding: 6px 14px;
+  font-size: 13px;
+  line-height: 1.2;
+  border-radius: 8px;
+}
+
+.grid-view-selector .folder-rail-toggle > span::before {
+  content: "📁";
+  margin-right: 6px;
+}
+
+.view-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  background: var(--surface-raised, #2a2a3c);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+  border-radius: 10px;
+}
+
+.view-switch .view-button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted, #aaa);
+}
+
+.view-switch .view-button:hover {
+  background: color-mix(in srgb, var(--primary-accent, #00d4ff) 14%, transparent);
+  border-color: transparent;
+  color: var(--text, #fff);
+}
+
+.view-switch .view-button.active {
+  background: var(--primary-accent, #00d4ff);
+  color: #fff;
+}
+
+/* ---------- Server menu bar ---------- */
+
+#server-menu-bar .server-menu-dropdown {
+  min-width: 240px;
+}
+
+#server-menu-bar .server-menu-item,
+#server-menu-bar .server-menu-subitem {
+  white-space: nowrap;
+}
+
+/* ---------- Mobile keeps its own header ---------- */
+
+body.mobile-ui .sidebar #logo-wrap,
+body.mobile-ui .view-switch {
+  display: none !important;
+}

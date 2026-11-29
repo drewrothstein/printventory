@@ -340,10 +340,16 @@
   }
 
   function menuItemLabel(el) {
+    const label = el.querySelector(':scope > .server-menu-label');
+    if (label) return (label.textContent || '').trim();
     if (el.classList.contains('server-menu-item-has-submenu')) {
       return (el.querySelector('span')?.textContent || '').trim();
     }
     return (el.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function menuItemIcon(el) {
+    return (el.querySelector(':scope > .server-menu-icon')?.textContent || '').trim();
   }
 
   function findMenuAction(label) {
@@ -394,13 +400,14 @@
       if (el.classList.contains('server-menu-item-has-submenu')) {
         const children = [...el.querySelectorAll('.server-menu-subitem')].map((sub) => ({
           type: 'action',
-          label: (sub.textContent || '').trim(),
+          label: menuItemLabel(sub),
+          icon: menuItemIcon(sub),
           el: sub
         }));
-        items.push({ type: 'drill', label: menuItemLabel(el), children });
+        items.push({ type: 'drill', label: menuItemLabel(el), icon: menuItemIcon(el), children });
         return;
       }
-      items.push({ type: 'action', label: menuItemLabel(el), el });
+      items.push({ type: 'action', label: menuItemLabel(el), icon: menuItemIcon(el), el });
     });
     return items;
   }
@@ -423,7 +430,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'mobile-more-row';
-      btn.textContent = item.label;
+      btn.textContent = item.icon ? `${item.icon}  ${item.label}` : item.label;
       if (item.type === 'drill') {
         btn.classList.add('has-children');
         btn.addEventListener('click', () => {

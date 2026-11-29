@@ -123,6 +123,61 @@ body.hide-print-status-badge .print-status {
   background: var(--surface-raised);
 }
 
+.server-menu-dropdown {
+  min-width: 230px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.server-menu-item,
+.server-menu-subitem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+}
+
+.server-menu-icon {
+  flex: 0 0 1.25em;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.server-menu-label {
+  flex: 1 1 auto;
+}
+
+.server-menu-arrow {
+  color: var(--text-muted);
+}
+
+.server-menu-section {
+  padding: 6px 14px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: default;
+  user-select: none;
+}
+
+.server-menu-dropdown > .server-menu-separator:first-child {
+  display: none;
+}
+
+.server-mode-badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--text-muted);
+  cursor: default;
+  user-select: none;
+}
+
 /* Browser context menu. Position stays inline. */
 .html-context-menu,
 .html-context-menu-submenu {

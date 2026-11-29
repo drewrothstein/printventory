@@ -212,6 +212,7 @@
       "thumbnail-progress.css",
       "thumbnail-progress.js",
       "logo.png",
+      "logo-mark.png",
       "pwa-icon-192.png",
       "pwa-icon-512.png",
       "apple-touch-icon.png",
@@ -308,6 +309,7 @@
       "empty-state.css",
       "feature-panels-ui.js",
       "feature-panels-ui.css",
+      "fork-ui.css",
       "installer.nsh",
       "node_modules/node-stream-zip/**/*"
     ],
