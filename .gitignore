@@ -37,3 +37,7 @@ demos/raw-video/
 demos/frames/
 demos/tiktok-work/
 spoolman-data/
+
+# Docker server-mode state (SQLite DB, TLS keys) and default models mount
+/data/
+/models/
